@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시그널 브리핑 샘플 페이지 — 전달 형식 및 선별 예시</title>
+  <meta name="description" content="아침 메일 브리핑, 관련 메일 없음 상태, 저녁 24시간 요약, 목요일 alphaXiv 대기열, 낮 우선순위 메모 실제 출력 샘플" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171715'/%3E%3Cpath d='M8 10h16v3H8zm0 5h12v3H8zm0 5h16v3H8z' fill='%23b83a1c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="brand-block">
+          <div class="brand-eyebrow">
+            <span>샘플 에디션 · 2026-12-31 (목) KST</span>
+            <span aria-hidden="true">·</span>
+            <span>실제 전달 형식 전체 예시</span>
+          </div>
+          <h1 class="brand-title">시그널 브리핑 샘플 페이지</h1>
+          <p class="brand-subtitle">
+            아침 브리핑 · 관련 메일 없음 · 저녁 24시간 요약 · 목요일 alphaXiv · 낮 우선순위 메모 한눈에 보기
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <a href="./index.html" class="btn btn-primary" style="text-decoration: none;">대화형 큐레이션 데스크로 이동</a>
+          <button id="sample-theme-btn" type="button" class="btn btn-ghost">다크 모드</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" style="display: grid; gap: 24px;">
+      <!-- 1. 긴급 계정 알림 최우선 배치 -->
+      <section aria-labelledby="sample-urgent-h">
+        <div class="section-header-row">
+          <h2 id="sample-urgent-h" class="section-heading">1. 급히 조치가 필요한 계정 알림 (최상단 우선 고정)</h2>
+          <span class="section-caption">일반 뉴스보다 항상 먼저 표시</span>
+        </div>
+        <article class="urgent-card">
+          <div class="urgent-card-body">
+            <div class="urgent-kicker">긴급 계정 알림 우선 안내 · Langfuse Billing &amp; Security · 06:42 KST</div>
+            <h3 class="urgent-title">[긴급 조치] 프로덕션 트레이스 월간 한도 94% 도달 및 구버전 API 키 48시간 내 만료</h3>
+            <p class="urgent-desc">오늘 자정(UTC) 기준 100만 span 초과 시 신규 트레이스 샘플링이 중단됩니다.</p>
+            <p class="urgent-action-line">필요 조치: 샘플링 비율을 1.0 → 0.25로 조정하고 API 키를 로테이션하세요.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2. 매일 아침 메일 브리핑 (정상 도착 vs 없음) -->
+      <section aria-labelledby="sample-morning-h">
+        <div class="section-header-row">
+          <h2 id="sample-morning-h" class="section-heading">2. 매일 아침 메일 브리핑 (전날 저녁 이후 도착 메일 · 저녁과 별도 유지)</h2>
+          <span class="section-caption">주제 간 연결 + 구체적 수치 + 클릭베이트 대조</span>
+        </div>
+
+        <div class="threads-grid" style="margin-bottom: 12px;">
+          <article class="thread-card">
+            <h3 class="thread-title">추론 단가 하락 ↔ 에이전트 다중 호출 ↔ JVM 백프레셔</h3>
+            <p class="thread-insight">FP4 KV 캐시로 토큰 단가가 낮아지며 에이전트당 LLM 호출이 4→11회로 증가, 앞단 Java 가상 스레드 게이트웨이의 락 경합 제어가 핵심 병목으로 떠올랐습니다.</p>
+          </article>
+          <article class="thread-card">
+            <h3 class="thread-title">관련 메일 없음 시 출력 형식 (예시)</h3>
+            <p class="thread-insight"><strong>전날 저녁 이후 새로 도착한 핵심 관련 메일이 없습니다.</strong> (프로모션·단순 알림 3건은 자동 제외됨)</p>
+          </article>
+        </div>
+
+        <div class="cards-stack">
+          <article class="story-card is-p0">
+            <div class="card-meta-row">
+              <span class="badge badge-p0">P0 · 시간 짧을 때 먼저 보기</span>
+              <span class="badge badge-track">AI·LLM·에이전트</span>
+              <span class="read-time">약 2분 · 06:55 KST</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip">TTFT p95 -38%</span>
+              <span class="metric-chip">실서비스 처리량 1.62배</span>
+              <span class="metric-chip">정확도 -0.6%p</span>
+            </div>
+            <h3 class="story-title">스페큘레이티브 디코딩 + FP4 KV 캐시 결합 시 장문 추론 지연시간 38% 단축</h3>
+            <p class="why-line"><strong>왜 읽을 만한가</strong> 32K+ 컨텍스트 에이전트 루프의 디코딩 병목을 정확도 손실 0.6%p 이내로 줄인 독립 재현 데이터입니다.</p>
+            <div class="clickbait-box">
+              <strong>제목-수치 대조 (수치 대조됨):</strong> 원문 제목 「모든 GPU 비용을 10배 줄인다!」 → 본문 확인 결과 10배는 배치 256 극단 조건이며, 실서비스(배치 8~16) 기준 향상은 1.62배입니다.
+            </div>
+          </article>
+
+          <article class="story-card">
+            <div class="card-meta-row">
+              <span class="badge badge-p1">P1 · 핵심</span>
+              <span class="badge badge-track">AI 제품·투자</span>
+              <span class="badge badge-caveat">제한 · 유료 장벽</span>
+              <span class="read-time">약 2분 · 01:05 KST</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip">AI 코딩툴 매출 총이익률 58%</span>
+              <span class="metric-chip">전통 SaaS 78%</span>
+              <span class="metric-chip">좌석당 토큰 원가 $19.4/월</span>
+            </div>
+            <h3 class="story-title">엔터프라이즈 코딩 에이전트 도입사의 실질 마진 리포트</h3>
+            <p class="why-line"><strong>왜 읽을 만한가</strong> 에이전트 토큰 소비 증가가 B2B SaaS 총이익률을 얼마나 잠식하는지 재무 수치로 확인합니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. 매일 저녁 24시간 요약 -->
+      <section aria-labelledby="sample-evening-h">
+        <div class="section-header-row">
+          <h2 id="sample-evening-h" class="section-heading">3. 매일 저녁 24시간 요약 (아침 브리핑과 합치지 않고 별도 유지)</h2>
+          <span class="section-caption">중복 출처 병합 · 아침 기전달 항목 한 줄 축약</span>
+        </div>
+
+        <div class="cards-stack">
+          <article class="story-card is-p0">
+            <div class="card-meta-row">
+              <span class="badge badge-p0">P0 · 먼저 보기</span>
+              <span class="badge badge-track">AI·개발 도구</span>
+              <span class="badge badge-merged">중복 2곳 병합</span>
+              <span class="badge badge-caveat">제한 · 자체 평가</span>
+              <span class="read-time">약 2분 · 17:50 KST</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip">병렬 처리량 2.1배</span>
+              <span class="metric-chip">TTFT 940ms → 210ms</span>
+              <span class="metric-chip">24GB VRAM / 4세션</span>
+            </div>
+            <h3 class="story-title">Ollama 0.14.2: 다중 세션 프리픽스 KV 캐시 공유 지원</h3>
+            <p class="why-line"><strong>왜 읽을 만한가</strong> 같은 시스템 프롬프트를 쓰는 로컬 에이전트 여러 개를 띄울 때 재계산 지연을 크게 줄입니다.</p>
+          </article>
+
+          <article class="story-card is-condensed">
+            <div class="card-meta-row">
+              <span class="badge badge-p2">P2 · 한 줄 확인</span>
+              <span class="badge badge-track">AI·LLM·에이전트</span>
+              <span class="badge badge-p2">아침 기전달 → 새 정보만 축약</span>
+              <span class="read-time">약 1분 · 18:55 KST</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip">vLLM PR #18420 추가</span>
+            </div>
+            <h3 class="story-title">FP4 KV 캐시 + 스페큘레이티브 디코딩 연구 (아침 브리핑 후속 한 줄 확인)</h3>
+            <p class="why-line"><strong>새 정보</strong> 수치 변동은 없으며, 오후에 vLLM 커뮤니티 PR #18420 커널 초안 코드가 공개됐습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. 매주 목요일 alphaXiv + 5. 낮 우선순위 메모 -->
+      <section aria-labelledby="sample-thursday-h">
+        <div class="section-header-row">
+          <h2 id="sample-thursday-h" class="section-heading">4. 매주 목요일 alphaXiv 대기열 &amp; 낮 우선순위 변동 메모</h2>
+          <span class="section-caption">조건부 알림 및 우선순위 변경 게이트</span>
+        </div>
+
+        <div class="notice-banner notice-ok">
+          <span>목요일 alphaXiv 대기열에 새 논문 3편이 추가되었습니다 (이미 본 링크 2건 자동 제외).</span>
+          <span class="badge badge-p2">신규 논문 있을 때만 짧게 알림</span>
+        </div>
+
+        <div class="threads-grid">
+          <article class="story-card is-p0">
+            <div class="card-meta-row">
+              <span class="badge badge-p0">alphaXiv 대기열 신규</span>
+              <span class="badge badge-track">Java·분산 시스템</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip">KV 전송 &lt;2.3ms</span>
+              <span class="metric-chip">GPU 활용률 +27%</span>
+            </div>
+            <h3 class="story-title">Zero-Copy Tensor Routing Across Disaggregated Prefill-Decode Clusters</h3>
+            <p class="why-line"><strong>왜 읽을 만한가</strong> 프리필·디코딩 분리 클러스터의 RDMA KV 전송 오버헤드 실측 논문입니다.</p>
+          </article>
+
+          <article class="story-card is-p0">
+            <div class="card-meta-row">
+              <span class="badge badge-p0">낮 우선순위 메모</span>
+              <span class="badge badge-caveat">자체 평가 포함</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip">32B 오픈웨이트</span>
+              <span class="metric-chip">SWE-bench +6.4%p</span>
+              <span class="metric-chip">68 tok/s</span>
+            </div>
+            <h3 class="story-title">[우선순위 변동] 32B 오픈웨이트 추론 모델 가중치 공개</h3>
+            <p class="why-line"><strong>발행 기준</strong> 단순 패치·일반 뉴스는 낮에 보내지 않고, P0 읽기 우선순위가 실제로 바뀔 때만 짧게 알립니다.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>이 페이지는 시그널 브리핑의 큐레이션 포맷 샘플입니다. 직접 항목 추가·중복 필터 테스트는 <a class="external-link" href="./index.html">대화형 큐레이션 데스크</a>에서 실행할 수 있습니다.</p>
+    </footer>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById('sample-theme-btn');
+    const saved = localStorage.getItem('sb-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function apply(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('sb-theme', theme);
+      btn.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
+    }
+    apply(saved);
+    btn.addEventListener('click', () => apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+  </script>
+</body>
+</html>

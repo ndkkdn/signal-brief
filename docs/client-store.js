@@ -6,6 +6,12 @@ let curatorModulePromise = null;
 async function detectMode() {
   if (!modePromise) {
     modePromise = (async () => {
+      if (
+        window.location.hostname.endsWith('github.io') ||
+        window.location.protocol === 'file:'
+      ) {
+        return 'static';
+      }
       try {
         const res = await fetch('./api/health', { cache: 'no-store' });
         const ct = res.headers.get('content-type') || '';
@@ -13,7 +19,7 @@ async function detectMode() {
           return 'api';
         }
       } catch {
-        // Static hosting fallback (e.g. GitHub Pages)
+        // Static hosting fallback
       }
       return 'static';
     })();
