@@ -6,6 +6,7 @@
   "description": "AI·LLM, 개발 도구, Java·분산 시스템, AI 제품·투자 뉴스 큐레이션 웹 애플리케이션",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/curator.test.mjs"
+    "test": "node --test tests/curator.test.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   }
 }

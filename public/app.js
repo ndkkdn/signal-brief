@@ -1,3 +1,15 @@
+import {
+  getState,
+  ingestItem,
+  resetDemo,
+  setPaperStatus,
+  setPreferences,
+  syncAlphaXiv,
+  toggleAlertAck,
+  toggleItemRead,
+  toggleMemoAck
+} from './client-store.js';
+
 const PRIORITY_RANK = { P0: 0, P1: 1, P2: 2, P3: 3 };
 
 const PRIORITY_LABEL = {
@@ -101,20 +113,8 @@ function applyTheme(theme) {
   }
 }
 
-async function api(url, options = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options
-  });
-  const json = await res.json();
-  if (!res.ok) {
-    throw new Error(json.error || '요청 처리 중 오류가 발생했습니다.');
-  }
-  return json;
-}
-
 async function loadState() {
-  const data = await api('/api/state');
+  const data = await getState();
   state.data = data;
   renderAll();
 }
@@ -587,7 +587,7 @@ function bindEvents() {
 
   // Reset demo
   document.getElementById('reset-demo-btn').addEventListener('click', async () => {
-    const res = await api('/api/reset-demo', { method: 'POST', body: '{}' });
+    const res = await resetDemo();
     state.data = { tracks: state.data.tracks, ...res.store };
     renderAll();
   });
@@ -598,35 +598,29 @@ function bindEvents() {
     if (!target) return;
 
     if (target.classList.contains('ack-alert-btn')) {
-      const res = await api(`/api/alerts/${encodeURIComponent(target.dataset.id)}/ack`, { method: 'POST', body: '{}' });
+      const res = await toggleAlertAck(target.dataset.id);
       state.data = { tracks: state.data.tracks, ...res.store };
       renderAll();
     } else if (target.classList.contains('toggle-read-btn')) {
-      const res = await api(`/api/items/${encodeURIComponent(target.dataset.id)}/read`, { method: 'POST', body: '{}' });
+      const res = await toggleItemRead(target.dataset.id);
       state.data = { tracks: state.data.tracks, ...res.store };
       renderAll();
     } else if (target.classList.contains('toggle-paper-btn')) {
       const nextStatus = target.dataset.status === 'done' ? 'queued' : 'done';
-      const res = await api(`/api/papers/${encodeURIComponent(target.dataset.id)}/status`, {
-        method: 'POST',
-        body: JSON.stringify({ status: nextStatus })
-      });
+      const res = await setPaperStatus(target.dataset.id, nextStatus);
       state.data = { tracks: state.data.tracks, ...res.store };
       renderAll();
     } else if (target.classList.contains('ack-memo-btn')) {
-      const res = await api(`/api/daytime/${encodeURIComponent(target.dataset.id)}/ack`, { method: 'POST', body: '{}' });
+      const res = await toggleMemoAck(target.dataset.id);
       state.data = { tracks: state.data.tracks, ...res.store };
       renderAll();
     } else if (target.id === 'toggle-empty-mail-btn') {
       const nextEmpty = !state.data.meta.morningMailEmptyMode;
-      const res = await api('/api/preferences', {
-        method: 'POST',
-        body: JSON.stringify({ morningMailEmptyMode: nextEmpty })
-      });
+      const res = await setPreferences({ morningMailEmptyMode: nextEmpty });
       state.data = { tracks: state.data.tracks, ...res.store };
       renderAll();
     } else if (target.id === 'sync-alphaxiv-btn') {
-      const res = await api('/api/alphaxiv/sync', { method: 'POST', body: '{}' });
+      const res = await syncAlphaXiv();
       state.data = { tracks: state.data.tracks, ...res.store };
       renderAll();
       const fb = document.getElementById('paper-sync-feedback');
@@ -647,12 +641,9 @@ function bindEvents() {
     const url = document.getElementById('paper-url-input').value.trim();
     const whyItMatters = document.getElementById('paper-why-input').value.trim();
 
-    const res = await api('/api/alphaxiv/sync', {
-      method: 'POST',
-      body: JSON.stringify({
-        papers: [{ title, url, whyItMatters, metrics: ['수동 검증 대기'], track: 'ai-llm' }]
-      })
-    });
+    const res = await syncAlphaXiv([
+      { title, url, whyItMatters, metrics: ['수동 검증 대기'], track: 'ai-llm' }
+    ]);
     state.data = { tracks: state.data.tracks, ...res.store };
     renderAll();
 
@@ -710,10 +701,7 @@ function bindEvents() {
     };
 
     try {
-      const res = await api('/api/ingest', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      const res = await ingestItem(payload);
       state.data = { tracks: state.data.tracks, ...res.store };
 
       let message = '선별 규칙을 적용해 브리핑에 추가했습니다.';
