@@ -1,0 +1,418 @@
+{
+  "meta": {
+    "editionDateKst": "2026-12-31 (목)",
+    "timezone": "Asia/Seoul",
+    "morningUpdatedAt": "2026-12-31T07:30:00+09:00",
+    "eveningUpdatedAt": "2026-12-31T19:30:00+09:00",
+    "thursdaySyncAt": "2026-12-31T08:00:00+09:00",
+    "morningMailEmptyMode": false,
+    "thursdayNotification": {
+      "shouldNotify": true,
+      "addedCount": 3,
+      "skippedSeenCount": 2,
+      "message": "목요일 alphaXiv 대기열에 새 논문 3편이 추가되었습니다 (이미 본 링크 2건 제외)."
+    }
+  },
+  "urgentAlerts": [
+    {
+      "id": "alert-langfuse-quota",
+      "title": "[긴급 조치] Langfuse 프로덕션 트레이스 월간 한도 94% 도달 및 구버전 키 만료 예고",
+      "source": "Langfuse Billing & Security Alert (메일)",
+      "summary": "오늘 자정(UTC) 기준 월간 100만 span 한도 초과 시 신규 트레이스 샘플링이 중단되며, 2025년 발급 API 키는 48시간 내 회수 예정입니다.",
+      "actionRequired": "Langfuse 콘솔에서 샘플링 비율(1.0 → 0.25) 조정 또는 키 로테이션을 즉시 진행하세요.",
+      "arrivedAt": "2026-12-31T06:42:00+09:00",
+      "acknowledged": false
+    }
+  ],
+  "threadConnections": [
+    {
+      "id": "thread-1",
+      "title": "추론 단가 40% 하락 ↔ 에이전트 다중 호출 ↔ JVM 게이트웨이 백프레셔",
+      "tracks": ["ai-llm", "dev-tools", "java-dist"],
+      "insight": "KV 캐시 양자화와 Ollama 병렬 디코딩 개선으로 에이전트 1회 실행당 LLM 호출이 4→11회로 늘면서, 앞단 Java 가상 스레드 게이트웨이의 타임아웃·서킷브레이커 설계가 병목으로 이동하고 있습니다."
+    },
+    {
+      "id": "thread-2",
+      "title": "벤치마크 과장 광고 ↔ 실측 지연시간 ↔ AI B2B 매출 총이익률",
+      "tracks": ["ai-llm", "ai-biz"],
+      "insight": "자체 벤치마크의 '추론 3배 향상' 발표와 달리 실제 멀티턴 에이전트 워크로드에서는 컨텍스트 재전송 비용 때문에 B2B SaaS 총이익률이 58% 선에서 정체되는 사례가 확인됩니다."
+    }
+  ],
+  "items": [
+    {
+      "id": "m-1",
+      "edition": "morning",
+      "track": "ai-llm",
+      "priority": "P0",
+      "quickRead": true,
+      "title": "스페큘레이티브 디코딩 + FP4 KV 캐시 결합 시 장문 추론 지연시간 38% 단축 (자체 평가 아님 · 독립 재현)",
+      "originalHeadline": "LLM 추론 속도의 종말? 새로운 양자화가 모든 GPU 비용을 10배 줄인다!",
+      "whyItMatters": "에이전트 루프에서 가장 비싼 32K+ 컨텍스트 프리필/디코딩 병목을 정확도 손실 0.6%p 이내로 줄인 실측 데이터입니다.",
+      "summary": "독립 벤치마크 팀이 70B 추론 모델 기준 32K 컨텍스트에서 FP4 KV 캐시와 4-토큰 드래프트 헤드를 결합해 측정했습니다. 제목의 '10배 절감'은 배치 크기 256 극단 조건이며, 실서비스(배치 8~16) 기준 처리량은 1.62배, TTFT p95는 38% 단축됐습니다.",
+      "metrics": ["TTFT p95 -38%", "처리량 1.62배", "정확도 -0.6%p", "VRAM -44%"],
+      "caveats": [],
+      "clickbaitCheck": {
+        "isClickbait": true,
+        "status": "수치 대조됨",
+        "note": "제목은 '비용 10배 절감'을 내세웠으나 본문 실서비스 배치(8~16) 기준 실측 향상은 1.62배·지연시간 38% 단축입니다."
+      },
+      "threadTag": "추론 단가 하락 ↔ 에이전트 루프",
+      "source": "Latent Space Dispatch (메일)",
+      "mergedSources": ["Latent Space Dispatch (메일)"],
+      "url": "https://arxiv.org/abs/2612.04118",
+      "canonicalUrl": "https://arxiv.org/abs/2612.04118",
+      "readMinutes": 2,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T06:55:00+09:00",
+      "read": false
+    },
+    {
+      "id": "m-2",
+      "edition": "morning",
+      "track": "dev-tools",
+      "priority": "P0",
+      "quickRead": true,
+      "title": "Langfuse v3.24: OpenTelemetry 기반 에이전트 서브스팬 비용 집계 및 프롬프트 캐시 히트율 추적 추가",
+      "originalHeadline": "Langfuse Release Notes: v3.24 Agent Span Cost & Prompt Cache Telemetry",
+      "whyItMatters": "멀티에이전트 워크플로에서 어떤 툴 호출이 토큰 비용의 70%를 쓰는지 스팬 단위로 바로 분리할 수 있습니다.",
+      "summary": "전날 밤 도착한 릴리스 메일 핵심: Anthropic/OpenAI 프롬프트 캐시 히트 토큰을 별도 메트릭으로 분리했고, Java/JS SDK에서 비동기 배치 전송 시 메모리 상한을 128MB로 고정해 OOM 위험을 낮췄습니다.",
+      "metrics": ["SDK 메모리 상한 128MB", "배치 전송 지연 <15ms", "캐시 히트율 분리 추적"],
+      "caveats": ["자체 평가"],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "제목-본문 정합",
+        "note": "릴리스 노트의 기능 추가와 메모리 상한 수치가 본문과 일치합니다."
+      },
+      "threadTag": "에이전트 관측성 · 비용 제어",
+      "source": "Langfuse Changelog (메일)",
+      "mergedSources": ["Langfuse Changelog (메일)"],
+      "url": "https://langfuse.com/changelog/v3-24",
+      "canonicalUrl": "https://langfuse.com/changelog/v3-24",
+      "readMinutes": 2,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T04:18:00+09:00",
+      "read": false
+    },
+    {
+      "id": "m-3",
+      "edition": "morning",
+      "track": "java-dist",
+      "priority": "P1",
+      "quickRead": false,
+      "title": "JDK 25 가상 스레드 환경에서 Netty 이벤트 루프와 블로킹 DB 드라이버 혼용 시 테일 레이턴시 급증 원인 분석",
+      "originalHeadline": "Why Virtual Threads Still Spike Your p99 Latency Under Distributed Lock Contention",
+      "whyItMatters": "AI 에이전트 오케스트레이터를 Java로 구현할 때 흔히 겪는 캐리어 스레드 피닝(pinning) 회피 패턴이 정리돼 있습니다.",
+      "summary": "분산 락 대기 구간에서 synchronized 블록 대신 ReentrantLock 전환 및 세마포어 동시성 상한(32) 적용 시 p99 지연시간이 412ms에서 29ms로 내려간 프로덕션 포스트모템입니다.",
+      "metrics": ["p99 412ms → 29ms", "동시성 상한 32", "GC pause <4ms"],
+      "caveats": [],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "본문 수치 선제시",
+        "note": "p99 전후 실측값(412ms → 29ms)과 JFR 프로파일 근거가 명확합니다."
+      },
+      "threadTag": "Java 동시성 · 게이트웨이 성능",
+      "source": "Java Performance Weekly (메일)",
+      "mergedSources": ["Java Performance Weekly (메일)"],
+      "url": "https://inside.java/2026/12/virtual-threads-p99",
+      "canonicalUrl": "https://inside.java/2026/12/virtual-threads-p99",
+      "readMinutes": 3,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T02:10:00+09:00",
+      "read": false
+    },
+    {
+      "id": "m-4",
+      "edition": "morning",
+      "track": "ai-biz",
+      "priority": "P1",
+      "quickRead": false,
+      "title": "엔터프라이즈 코딩 에이전트 도입사의 실질 ROI 리포트 — 유료 구독 전문",
+      "originalHeadline": "Inside the Real Margins of AI Coding Agents in 2026",
+      "whyItMatters": "에이전트 토큰 소비량 증가가 SaaS 마진을 어떻게 잠식하는지 기업 재무 데이터로 짚어줍니다.",
+      "summary": "상위 40개 AI 개발툴 스타트업의 평균 매출 총이익률이 58%로 전통 SaaS(78%)보다 낮고, 좌석당 월 토큰 원가 중앙값이 $19.4에 달한다는 요약입니다. 전체 기업별 표는 유료 구독이 필요합니다.",
+      "metrics": ["평균 총이익률 58%", "전통 SaaS 78%", "좌석당 원가 $19.4/월"],
+      "caveats": ["유료 장벽"],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "제목-본문 정합",
+        "note": "요약 수치는 확인되나 원문 표와 방법론은 유료 장벽 뒤에 있습니다."
+      },
+      "threadTag": "추론 원가 ↔ AI B2B 마진",
+      "source": "The Information Briefing (메일)",
+      "mergedSources": ["The Information Briefing (메일)"],
+      "url": "https://theinformation.com/articles/ai-coding-margins-2026",
+      "canonicalUrl": "https://theinformation.com/articles/ai-coding-margins-2026",
+      "readMinutes": 2,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T01:05:00+09:00",
+      "read": false
+    },
+    {
+      "id": "e-1",
+      "edition": "evening",
+      "track": "ai-llm",
+      "priority": "P0",
+      "quickRead": true,
+      "title": "장기 작업 에이전트 메모리 아키텍처 비교: 계층형 요약 vs 그래프 인덱스 (SWE-bench Verified 실측)",
+      "originalHeadline": "Episodic Graph Memory Beats Rolling Summarization by 14.2% on 200-Step Agent Tasks",
+      "whyItMatters": "200스텝 이상 장기 실행 에이전트에서 컨텍스트 붕괴를 막는 가장 실용적인 메모리 구조와 토큰 절감 수치를 제시합니다.",
+      "summary": "3개 오픈소스 연구팀이 동일한 200스텝 코딩·리서치 태스크에서 비교한 결과, 그래프 기반 작업 메모리 방식이 롤링 요약 대비 성공률 +14.2%p, 스텝당 입력 토큰 -31%를 기록했습니다.",
+      "metrics": ["성공률 +14.2%p", "입력 토큰 -31%", "200스텝 태스크", "검색 지연 18ms"],
+      "caveats": [],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "제목-본문 정합",
+        "note": "제목의 14.2% 개선은 200스텝 이상 장기 태스크 한정이며, 20스텝 이하 단기 작업에서는 차이가 1.8%p로 미미합니다."
+      },
+      "threadTag": "에이전트 인프라 · 장기 메모리",
+      "source": "Hacker News · GitHub Trending 병합",
+      "mergedSources": ["Hacker News", "arXiv Daily", "AI Engineer Newsletter"],
+      "url": "https://arxiv.org/abs/2612.05891",
+      "canonicalUrl": "https://arxiv.org/abs/2612.05891",
+      "readMinutes": 3,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T18:40:00+09:00",
+      "read": false
+    },
+    {
+      "id": "e-2",
+      "edition": "evening",
+      "track": "dev-tools",
+      "priority": "P0",
+      "quickRead": true,
+      "title": "Ollama 0.14.2 출시: 다중 세션 KV 캐시 공유 및 Q4_K_M 병렬 추론 처리량 2.1배 개선",
+      "originalHeadline": "Ollama 0.14.2: Shared Prefix KV Cache & Concurrent Tool Calling",
+      "whyItMatters": "로컬 에이전트 여러 개가 같은 시스템 프롬프트를 공유할 때 재계산 없이 즉시 응답할 수 있습니다.",
+      "summary": "단일 GPU(24GB VRAM) 환경에서 14B 모델 기준 동시 4세션 처리 시 프리픽스 KV 캐시 재사용으로 첫 토큰 응답이 940ms→210ms로 줄었습니다. 공식 릴리스 기준 수치이며 외부 독립 벤치마크는 아직 없습니다.",
+      "metrics": ["병렬 처리량 2.1배", "TTFT 940ms → 210ms", "VRAM 24GB / 4세션"],
+      "caveats": ["자체 평가"],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "제목-본문 정합",
+        "note": "자체 릴리스 노트 수치이나 테스트 모델(14B Q4_K_M)과 하드웨어 조건이 명시돼 있습니다."
+      },
+      "threadTag": "로컬 추론 도구 · 에이전트 동시성",
+      "source": "Ollama Releases · Reddit r/LocalLLaMA 병합",
+      "mergedSources": ["Ollama GitHub Releases", "r/LocalLLaMA"],
+      "url": "https://github.com/ollama/ollama/releases/tag/v0.14.2",
+      "canonicalUrl": "https://github.com/ollama/ollama/releases/tag/v0.14.2",
+      "readMinutes": 2,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T17:50:00+09:00",
+      "read": false
+    },
+    {
+      "id": "e-3",
+      "edition": "evening",
+      "track": "java-dist",
+      "priority": "P1",
+      "quickRead": false,
+      "title": "분산 캐시 스탬피드 방어: Singleflight + 확률적 조기 만료(XFetch) 조합의 부하 테스트 결과",
+      "originalHeadline": "Preventing Cache Stampede in High-Throughput Java Gateways",
+      "whyItMatters": "LLM 응답 캐시나 피처 스토어 키 만료 시 발생하는 DB/GPU 동시 폭주를 30줄 내외 코드로 막습니다.",
+      "summary": "초당 45,000 RPS 환경에서 핫 키 만료 시 원점(origin) 동시 요청이 기존 1,800건에서 1건으로 억제됐고, p999 지연시간 스파이크가 1,420ms에서 34ms로 안정화됐습니다.",
+      "metrics": ["45,000 RPS", "원점 요청 1,800 → 1건", "p999 1,420ms → 34ms"],
+      "caveats": [],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "제목-본문 정합",
+        "note": "부하 테스트 조건(RPS·동시 클라이언트)과 p999 수치가 투명하게 공개됐습니다."
+      },
+      "threadTag": "분산 시스템 · 캐시 안정성",
+      "source": "High Scalability · InfoQ 병합",
+      "mergedSources": ["InfoQ", "Java Specialists"],
+      "url": "https://www.infoq.com/articles/java-singleflight-xfetch-2026",
+      "canonicalUrl": "https://www.infoq.com/articles/java-singleflight-xfetch-2026",
+      "readMinutes": 3,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T16:15:00+09:00",
+      "read": false
+    },
+    {
+      "id": "e-4",
+      "edition": "evening",
+      "track": "ai-biz",
+      "priority": "P1",
+      "quickRead": false,
+      "title": "클라우드 GPU 단가 경쟁과 추론 API 스타트업의 생존 분기점 (검증 안 된 M&A 루머 포함)",
+      "originalHeadline": "AI Inference Startups Face Commoditization Wave — Rumored $400M Consolidation",
+      "whyItMatters": "범용 추론 호스팅만으로는 마진 방어가 어렵고 워크플로·캐시·평가 결합이 필수임을 보여줍니다.",
+      "summary": "상위 호스팅 사업자들이 FP4 최적화로 1M 토큰당 가격을 $0.08까지 낮추며 출혈 경쟁 중입니다. 기사 하단의 '대형 클라우드사 $400M 인수 타진' 대목은 익명 소식통 1건 기반 미확인 루머입니다.",
+      "metrics": ["추론 단가 $0.08/1M", "인수 루머 $400M(미확인)"],
+      "caveats": ["검증 안 됨"],
+      "clickbaitCheck": {
+        "isClickbait": true,
+        "status": "근거 구분 필요",
+        "note": "단가 데이터($0.08/1M)는 공개 요금표로 확인되지만 M&A 루머는 검증되지 않았습니다."
+      },
+      "threadTag": "추론 원가 하락 ↔ 투자 재편",
+      "source": "TechCrunch · Stratechery 요약 병합",
+      "mergedSources": ["TechCrunch", "VC Morning Note"],
+      "url": "https://techcrunch.com/2026/12/31/inference-consolidation",
+      "canonicalUrl": "https://techcrunch.com/2026/12/31/inference-consolidation",
+      "readMinutes": 2,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T15:30:00+09:00",
+      "read": false
+    },
+    {
+      "id": "e-5",
+      "edition": "evening",
+      "track": "ai-llm",
+      "priority": "P2",
+      "quickRead": false,
+      "title": "FP4 KV 캐시 + 스페큘레이티브 디코딩 연구 (아침 브리핑 기전달 · 한 줄 확인)",
+      "originalHeadline": "FP4 KV Cache + Speculative Decoding Discussion",
+      "whyItMatters": "아침에 전달한 핵심 논문의 오픈소스 vLLM PR이 오후에 올라와 코드 확인이 가능해졌습니다.",
+      "summary": "아침 브리핑 항목과 동일 논문입니다. 새 정보: vLLM 커뮤니티 PR #18420에 FP4 KV 커널 초안이 등록됐고(H100 기준), 나머지 수치 변경은 없습니다.",
+      "metrics": ["vLLM PR #18420 추가"],
+      "caveats": [],
+      "clickbaitCheck": {
+        "isClickbait": false,
+        "status": "기전달 후속 한 줄",
+        "note": "아침 브리핑 중복 내용을 생략하고 오후 신규 PR 링크만 압축했습니다."
+      },
+      "threadTag": "추론 단가 하락 ↔ 에이전트 루프",
+      "source": "vLLM GitHub Activity",
+      "mergedSources": ["Latent Space Dispatch (아침)", "vLLM GitHub"],
+      "url": "https://arxiv.org/abs/2612.04118",
+      "canonicalUrl": "https://arxiv.org/abs/2612.04118",
+      "readMinutes": 1,
+      "condensedFromId": "m-1",
+      "condensedUpdate": true,
+      "publishedAt": "2026-12-31T18:55:00+09:00",
+      "read": false
+    },
+    {
+      "id": "e-6",
+      "edition": "evening",
+      "track": "dev-tools",
+      "priority": "P3",
+      "quickRead": false,
+      "title": "클라우드 에이전트 플랫폼 A사 '차세대 워크플로 100배 가속' 백서",
+      "originalHeadline": "How Platform A Delivers 100x Faster Agent Workflows",
+      "whyItMatters": "후원 콘텐츠이며 구체적인 비교 기준선이 빠져 있어 우선순위를 낮췄습니다.",
+      "summary": "벤더 후원 케이스 스터디로, 비교 대조군 설정 없이 '100배' 수치만 강조해 실무 의사결정 근거로 쓰기 어렵습니다.",
+      "metrics": ["주장 100x(기준선 불명)"],
+      "caveats": ["후원 콘텐츠", "자체 평가"],
+      "clickbaitCheck": {
+        "isClickbait": true,
+        "status": "근거 수치 부족",
+        "note": "대조군·하드웨어 사양이 누락된 마케팅 수치입니다."
+      },
+      "threadTag": "저우선순위 필터링",
+      "source": "Sponsored Digest",
+      "mergedSources": ["Sponsored Digest"],
+      "url": "https://example.com/sponsored-agent-whitepaper",
+      "canonicalUrl": "https://example.com/sponsored-agent-whitepaper",
+      "readMinutes": 1,
+      "condensedUpdate": false,
+      "publishedAt": "2026-12-31T14:20:00+09:00",
+      "read": false
+    }
+  ],
+  "daytimeMemos": [
+    {
+      "id": "day-1",
+      "title": "[우선순위 변동 메모] 주요 오픈웨이트 추론 모델 32B 가중치 공개 — 기존 Qwen/Llama 로컬 벤치마크 순위 교체",
+      "reason": "아침 브리핑 이후 공개된 정식 가중치가 Ollama Q4 기준 SWE-bench Lite +6.4%p 및 추론 속도 1.3배를 달성해 오늘 읽을 우선순위가 P0로 상향되었습니다.",
+      "metrics": ["32B 파라미터", "SWE-bench +6.4%p", "Ollama Q4 68 tok/s"],
+      "caveats": ["자체 평가 포함 · 커뮤니티 재현 진행 중"],
+      "url": "https://www.alphaxiv.org/abs/2612.06012",
+      "publishedAt": "2026-12-31T13:25:00+09:00",
+      "acknowledged": false
+    }
+  ],
+  "paperQueue": [
+    {
+      "id": "pq-1",
+      "title": "Test-Time Verifier Scaling for Multi-Step Tool-Using Agents",
+      "authors": "Chen et al. · alphaXiv Trending",
+      "url": "https://www.alphaxiv.org/abs/2612.05102",
+      "canonicalUrl": "https://alphaxiv.org/abs/2612.05102",
+      "whyItMatters": "에이전트가 툴 호출 전 검증기(verifier)에 추론 예산을 20% 배분할 때 전체 재시도 비용이 41% 감소함을 증명했습니다.",
+      "metrics": ["재시도 비용 -41%", "성공률 +9.8%p"],
+      "caveats": [],
+      "track": "ai-llm",
+      "addedAt": "2026-12-31T08:00:00+09:00",
+      "status": "queued"
+    },
+    {
+      "id": "pq-2",
+      "title": "Zero-Copy Tensor Routing Across Disaggregated Prefill-Decode Clusters",
+      "authors": "Patel, Kim et al. · alphaXiv Systems",
+      "url": "https://www.alphaxiv.org/abs/2612.05344",
+      "canonicalUrl": "https://alphaxiv.org/abs/2612.05344",
+      "whyItMatters": "프리필과 디코딩 노드를 분리한 분산 추론 클러스터에서 RDMA 기반 KV 전송 오버헤드를 2.3ms 이하로 낮췄습니다.",
+      "metrics": ["KV 전송 <2.3ms", "클러스터 GPU 활용률 +27%"],
+      "caveats": [],
+      "track": "java-dist",
+      "addedAt": "2026-12-31T08:00:00+09:00",
+      "status": "queued"
+    },
+    {
+      "id": "pq-3",
+      "title": "Why Agent Benchmarks Fail in Production: Silent Schema Drift and Partial Failures",
+      "authors": "Morales et al. · alphaXiv Evals",
+      "url": "https://www.alphaxiv.org/abs/2612.05519",
+      "canonicalUrl": "https://alphaxiv.org/abs/2612.05519",
+      "whyItMatters": "실제 프로덕션 실패의 63%가 모델 지능이 아니라 외부 API 스키마 변경과 부분 타임아웃 처리 미흡에서 발생함을 보입니다.",
+      "metrics": ["프로덕션 실패 63% 스키마/타임아웃", "1,400개 트레이스 분석"],
+      "caveats": [],
+      "track": "ai-llm",
+      "addedAt": "2026-12-31T08:00:00+09:00",
+      "status": "queued"
+    }
+  ],
+  "seenLinks": [
+    "https://alphaxiv.org/abs/2612.01011",
+    "https://alphaxiv.org/abs/2612.02904",
+    "https://arxiv.org/abs/2612.04118"
+  ],
+  "filteredMailLog": [
+    {
+      "id": "fm-1",
+      "title": "[연말 특가] AI 클라우드 크레딧 30% 할인 프로모션 마감 임박",
+      "source": "CloudPromo Mailer",
+      "reason": "프로모션 메일 자동 제외",
+      "disposition": "제외",
+      "arrivedAt": "2026-12-31T05:10:00+09:00"
+    },
+    {
+      "id": "fm-2",
+      "title": "Someone liked your comment on GitHub Discussion #412",
+      "source": "GitHub Notifications",
+      "reason": "단순 활동 알림으로 자동 제외",
+      "disposition": "제외",
+      "arrivedAt": "2026-12-31T03:45:00+09:00"
+    },
+    {
+      "id": "fm-3",
+      "title": "무료 웨비나 초대: 2027 AI 트렌드 미리보기 (후원 세션)",
+      "source": "Vendor Events",
+      "reason": "웨비나 프로모션·후원 메일 제외",
+      "disposition": "제외",
+      "arrivedAt": "2026-12-31T00:30:00+09:00"
+    }
+  ],
+  "thursdayCandidatePool": [
+    {
+      "title": "Already Seen: Efficient MoE Routing Under Long Context (지난주 이미 본 논문)",
+      "authors": "Wang et al.",
+      "url": "https://www.alphaxiv.org/abs/2612.01011?utm_source=digest",
+      "whyItMatters": "이미 지난주에 확인한 링크이므로 대기열에 재추가되지 않아야 합니다.",
+      "metrics": ["중복 테스트용"],
+      "caveats": [],
+      "track": "ai-llm"
+    },
+    {
+      "title": "Adaptive Speculative Batching for Agentic Tool Loops",
+      "authors": "Park, Sato et al.",
+      "url": "https://www.alphaxiv.org/abs/2612.06204",
+      "whyItMatters": "툴 응답 대기 중 GPU 유휴 슬롯에 동적 스페큘레이티브 검증을 채워 처리량을 34% 끌어올립니다.",
+      "metrics": ["처리량 +34%", "GPU 유휴율 -52%"],
+      "caveats": [],
+      "track": "ai-llm"
+    }
+  ]
+}
