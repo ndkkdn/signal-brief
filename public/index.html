@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시그널 브리핑 — AI·LLM·개발·분산시스템 뉴스 큐레이션</title>
+  <meta name="description" content="AI·LLM 연구, Langfuse/Ollama/alphaXiv 도구 업데이트, Java·분산 시스템 성능, AI 제품·투자 분석을 수치 중심으로 선별하는 개인 뉴스 큐레이션 데스크" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23171715'/%3E%3Cpath d='M8 10h16v3H8zm0 5h12v3H8zm0 5h16v3H8z' fill='%23b83a1c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="brand-block">
+          <div class="brand-eyebrow">
+            <span id="edition-date-label">2026-12-31 (목) KST</span>
+            <span aria-hidden="true">·</span>
+            <span>수치 우선 · 중복 축약 · 클릭베이트 대조</span>
+          </div>
+          <h1 class="brand-title">시그널 브리핑</h1>
+          <p class="brand-subtitle">
+            AI·LLM·에이전트 중심 | Langfuse · Ollama · alphaXiv | Java · 분산 시스템 | AI 제품·투자
+          </p>
+        </div>
+
+        <div class="header-actions" role="toolbar" aria-label="브리핑 보기 도구">
+          <button
+            id="quick-mode-btn"
+            type="button"
+            class="btn btn-toggle"
+            aria-pressed="false"
+            title="긴급 계정 알림과 P0 우선 항목만 빠르게 훑어봅니다"
+          >
+            <span class="btn-indicator" aria-hidden="true"></span>
+            시간 짧을 때 (P0만)
+          </button>
+          <button id="open-ingest-btn" type="button" class="btn btn-primary">
+            + 메일·뉴스 선별 입력
+          </button>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            class="btn btn-ghost"
+            aria-label="테마 전환"
+          >
+            다크 모드
+          </button>
+        </div>
+      </div>
+
+      <nav class="edition-tabs" aria-label="전달 일정별 브리핑">
+        <button type="button" class="tab-btn is-active" data-tab="morning" id="tab-morning">
+          <span>아침 브리핑</span>
+          <span class="tab-badge" id="badge-morning">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="evening" id="tab-evening">
+          <span>저녁 24h 요약</span>
+          <span class="tab-badge" id="badge-evening">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="alphaxiv" id="tab-alphaxiv">
+          <span>목요일 alphaXiv 대기열</span>
+          <span class="tab-badge" id="badge-alphaxiv">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="daytime" id="tab-daytime">
+          <span>낮 우선순위 메모</span>
+          <span class="tab-badge" id="badge-daytime">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- 1. Urgent Account Alerts (Always first when active) -->
+      <section id="urgent-alerts-section" class="urgent-strip" aria-live="polite" hidden></section>
+
+      <!-- 2. Filter Bar & Track Weights -->
+      <section id="filter-bar" class="filter-bar" aria-label="관심사 필터">
+        <div class="track-pills" role="group" aria-label="관심 분야 선택">
+          <button type="button" class="pill is-active" data-track="all">전체 트랙</button>
+          <button type="button" class="pill" data-track="ai-llm">
+            <strong>중심</strong> AI·LLM·에이전트
+          </button>
+          <button type="button" class="pill" data-track="dev-tools">AI·개발 도구</button>
+          <button type="button" class="pill" data-track="java-dist">Java·분산 시스템</button>
+          <button type="button" class="pill" data-track="ai-biz">AI 제품·투자</button>
+        </div>
+        <div class="filter-meta">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="hide-read-checkbox" />
+            <span>읽음 숨기기</span>
+          </label>
+          <button type="button" id="reset-demo-btn" class="link-btn">초기 데이터 복원</button>
+        </div>
+      </section>
+
+      <!-- 3. Cross-topic connections (shown on morning & evening unless quick mode hides secondary chrome) -->
+      <section id="threads-section" class="threads-section" aria-label="주제 간 연결"></section>
+
+      <!-- 4. Active Edition Workspace -->
+      <section id="edition-view" class="edition-view" aria-live="polite"></section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        전달 원칙: 아침(전날 저녁 이후 메일)과 저녁(24시간 뉴스)은 항상 별도 유지 · 기전달 항목은 저녁에 한 줄 확인으로 축약 · alphaXiv는 목요일 새 링크만 추가
+      </p>
+    </footer>
+  </div>
+
+  <!-- Live Ingest & Curation Rule Simulator Dialog -->
+  <dialog id="ingest-dialog" class="modal-dialog" aria-labelledby="ingest-dialog-title">
+    <form id="ingest-form" class="dialog-panel" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="dialog-kicker">실시간 선별·필터 엔진</p>
+          <h2 id="ingest-dialog-title">새 메일 / 뉴스 항목 선별 테스트</h2>
+        </div>
+        <button type="button" id="close-ingest-btn" class="btn btn-ghost" aria-label="닫기">닫기</button>
+      </div>
+
+      <div class="preset-row" aria-label="빠른 시나리오 예시">
+        <span class="preset-label">규칙 테스트 프리셋:</span>
+        <button type="button" class="preset-chip" data-preset="clickbait">과장 제목+수치 대조</button>
+        <button type="button" class="preset-chip" data-preset="promo">프로모션 메일 제외</button>
+        <button type="button" class="preset-chip" data-preset="urgent">긴급 계정 알림</button>
+        <button type="button" class="preset-chip" data-preset="duplicate">아침 중복→저녁 한 줄</button>
+        <button type="button" class="preset-chip" data-preset="daytime-skip">낮 메모 보류 테스트</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>전달 대상 에디션</span>
+          <select name="edition" id="ingest-edition">
+            <option value="morning">아침 브리핑 (도착 메일)</option>
+            <option value="evening">저녁 24h 요약 (뉴스)</option>
+            <option value="daytime">낮 메모 (우선순위 변동 시만)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>출처 이름</span>
+          <input type="text" name="source" id="ingest-source" placeholder="예: Ollama Changelog (메일)" required />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>원문 제목 (클릭베이트·프로모션·긴급 키워드 자동 감지)</span>
+        <input type="text" name="title" id="ingest-title" placeholder="제목을 입력하세요" required />
+      </label>
+
+      <label class="field">
+        <span>원문 URL (이미 본 링크·중복 자동 대조)</span>
+        <input type="url" name="url" id="ingest-url" placeholder="https://arxiv.org/abs/2612.04118" />
+      </label>
+
+      <label class="field">
+        <span>본문 요약 / 핵심 수치</span>
+        <textarea name="body" id="ingest-body" rows="4" placeholder="지연시간, 처리량, 단가, 자체 평가 여부 등 본문 내용을 붙여넣으세요" required></textarea>
+      </label>
+
+      <div class="form-checks">
+        <label class="checkbox-inline">
+          <input type="checkbox" name="isSponsored" id="ingest-sponsored" />
+          <span>후원 콘텐츠 표시</span>
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" name="shiftsPriority" id="ingest-shifts-priority" />
+          <span>읽기 우선순위가 실제로 바뀜 (낮 메모 허용)</span>
+        </label>
+      </div>
+
+      <div id="ingest-feedback" class="ingest-feedback" hidden></div>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancel-ingest-btn" class="btn btn-ghost">취소</button>
+        <button type="submit" class="btn btn-primary">선별 규칙 적용 후 추가</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
